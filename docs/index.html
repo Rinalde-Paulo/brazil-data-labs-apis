@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Brazil Data Labs — EUDR Geospatial, CNPJ Leads, IBAMA, SEC & OFAC Sanctions APIs</title>
+  <meta name="description" content="Official REST JSON & MCP APIs for Brazil EUDR deforestation polygons (INPE/FUNAI/ICMBio), CNPJ B2B leads (email/phone/WhatsApp/QSA), IBAMA embargoes, CGU CEIS/CNEP, MTE Slave Labor, US SEC EDGAR 13F, FDA 510(k) & OFAC sanctions." />
+  <meta name="keywords" content="Brazil CNPJ API, EUDR API Brazil, IBAMA embargo API, CGU CEIS CNEP API, Lista Suja Trabalho Escravo API, B3 CVM DFP API, SEC 13F API, OFAC SDN API, GLEIF LEI API, MCP Server Compliance" />
+  <link rel="stylesheet" href="https://unpkg.com/swagger-ui-dist@5.17.14/swagger-ui.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Brazil Data Labs Regulatory, EUDR, SEC & CNPJ B2B API Suite",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Cloud REST API / MCP",
+    "url": "https://apify.com/brazil-data-labs",
+    "offers": {
+      "@type": "Offer",
+      "price": "0.01",
+      "priceCurrency": "USD"
+    }
+  }
+  </script>
+  <style>
+    body { margin: 0; background: #f8fafc; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    .hero { background: #0f172a; color: #f8fafc; padding: 32px 24px; text-align: center; border-bottom: 3px solid #0284c7; }
+    .hero h1 { margin: 0 0 10px; font-size: 26px; }
+    .hero p { margin: 0 auto 18px; max-width: 820px; color: #cbd5e1; font-size: 15px; line-height: 1.5; }
+    .cta { display: inline-block; background: #0284c7; color: #fff; text-decoration: none; padding: 10px 20px; border-radius: 8px; font-weight: 600; margin: 4px; }
+  </style>
+</head>
+<body>
+  <div class="hero">
+    <h1>🌎 Brazil Data Labs — Enterprise REST & MCP API Explorer</h1>
+    <p>Live OpenAPI 3.0 specification covering Brazil EUDR Deforestation Polygons, CNPJ B2B Contact Enrichment, IBAMA, CGU, MTE, B3/CVM, US SEC 13F, FDA 510(k), GLEIF LEI & OFAC Sanctions.</p>
+    <a class="cta" href="https://apify.com/brazil-data-labs" target="_blank">Open Full Catalog (80+ Live APIs)</a>
+    <a class="cta" style="background:#059669;" href="./openapi.json" target="_blank">Download Unified OpenAPI 3.0 JSON</a>
+  </div>
+  <div id="swagger-ui"></div>
+  <script src="https://unpkg.com/swagger-ui-dist@5.17.14/swagger-ui-bundle.js"></script>
+  <script>
+    window.onload = () => {
+      window.ui = SwaggerUIBundle({
+        url: './openapi.json',
+        dom_id: '#swagger-ui',
+        deepLinking: true,
+      });
+    };
+  </script>
+</body>
+</html>
