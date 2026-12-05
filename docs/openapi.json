@@ -1,0 +1,1028 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Brazil & Global Regulatory, EUDR, SEC, Sanctions & B2B CNPJ Suite API",
+    "version": "1.0.0",
+    "description": "Enterprise B2B Open Data & AI Agent API Suite combining 10 live government & regulatory engines: Brazil EUDR Deforestation Polygon DDS, CNPJ B2B Leads (Email/Phone/WhatsApp/QSA), IBAMA Embargoes, CGU Anti-Corruption (CEIS/CNEP), MTE Slave Labor Dirty List, US OFAC Sanctions, Global GLEIF LEI, US SEC 13F Institutional Holdings, US FDA 510(k) Clearances, and Brazil B3/CVM Financial Statements.",
+    "contact": {
+      "name": "Brazil Data Labs",
+      "url": "https://apify.com/brazil-data-labs"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://api.apify.com",
+      "description": "Production Cloud API Gateway"
+    }
+  ],
+  "paths": {
+    "/v2/acts/brazil-data-labs~brazil-eudr-geospatial-dds/run-sync-get-dataset-items": {
+      "post": {
+        "tags": [
+          "eCommerce"
+        ],
+        "summary": "Brazil EUDR Deforestation & Geospatial Polygon DDS API",
+        "description": "Audit Brazilian farm coordinates (Lat/Lon), GeoJSON polygons & exporter CNPJs against live INPE PRODES/DETER deforestation, FUNAI Indigenous Lands & ICMBio embargoes for EU Regulation 2023/1115 (EUDR).\n\n**Execution Engine:** Synchronous REST JSON execution returning structured dataset items directly in the HTTP response body.",
+        "operationId": "brazil_eudr_geospatial_dds",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "latitude": {
+                    "type": "number",
+                    "title": "Farm / Plot Latitude (WGS84 Decimal Degrees)",
+                    "description": "Center latitude of the rural property or export plot in Brazil (e.g., -4.25 for Altamira/Pará soy & cattle belt).",
+                    "default": -4.25,
+                    "example": -4.25
+                  },
+                  "longitude": {
+                    "type": "number",
+                    "title": "Farm / Plot Longitude (WGS84 Decimal Degrees)",
+                    "description": "Center longitude of the rural property or export plot in Brazil (e.g., -52.50 for Altamira/Pará).",
+                    "default": -52.5,
+                    "example": -52.5
+                  },
+                  "radiusKm": {
+                    "type": "number",
+                    "title": "Geospatial Audit Buffer Radius (km)",
+                    "description": "Spatial buffer radius in kilometers around the coordinate to check for post-2020 deforestation, embargoes, indigenous lands, and conservation units.",
+                    "default": 85,
+                    "example": 85
+                  },
+                  "geojsonPolygon": {
+                    "type": "string",
+                    "title": "Farm GeoJSON Polygon (Optional)",
+                    "description": "Optional GeoJSON Polygon or MultiPolygon string of the exact rural plot boundary. Overrides radius buffer when provided.",
+                    "default": "",
+                    "example": ""
+                  },
+                  "commodity": {
+                    "type": "string",
+                    "title": "EUDR Regulated Commodity (Regulation EU 2023/1115)",
+                    "description": "Target export commodity under EU Deforestation Regulation (EUDR) audit.",
+                    "enum": [
+                      "SOY_COFFEE_BEEF_TIMBER",
+                      "SOY",
+                      "COFFEE",
+                      "CATTLE_BEEF",
+                      "COCOA",
+                      "TIMBER_WOOD",
+                      "RUBBER",
+                      "PALM_OIL"
+                    ],
+                    "default": "SOY_COFFEE_BEEF_TIMBER",
+                    "example": "SOY_COFFEE_BEEF_TIMBER"
+                  },
+                  "supplierCnpj": {
+                    "type": "string",
+                    "title": "Exporter / Supplier Corporate CNPJ (14 Digits - Optional)",
+                    "description": "Brazilian corporate exporter Tax ID (14-digit CNPJ). Physical person CPFs (11 digits) are automatically redacted to enforce 100% LGPD Art. 1 immunity.",
+                    "default": "",
+                    "example": ""
+                  },
+                  "eudrCutoffDate": {
+                    "type": "string",
+                    "title": "EUDR Deforestation Cutoff Date",
+                    "description": "Official EU Regulation 2023/1115 cutoff date (default: 2020-12-31).",
+                    "default": "2020-12-31",
+                    "example": "2020-12-31"
+                  },
+                  "maxResults": {
+                    "type": "integer",
+                    "title": "Maximum Geospatial Audit Records",
+                    "description": "Maximum number of EUDR DDS certificates and geospatial intersection polygons to return (1 to 500).",
+                    "default": 5,
+                    "example": 5,
+                    "minimum": 1,
+                    "maximum": 500
+                  }
+                }
+              },
+              "example": {
+                "latitude": -4.25,
+                "longitude": -52.5,
+                "radiusKm": 85,
+                "geojsonPolygon": "",
+                "commodity": "SOY_COFFEE_BEEF_TIMBER",
+                "supplierCnpj": "",
+                "eudrCutoffDate": "2020-12-31",
+                "maxResults": 5
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Array of structured B2B compliance / intelligence JSON records.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Synchronous execution completed successfully; returns array of structured JSON records.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2/acts/brazil-data-labs~brazil-cnpj-corporate-kyc/run-sync-get-dataset-items": {
+      "post": {
+        "tags": [
+          "Business"
+        ],
+        "summary": "Brazil CNPJ B2B Leads, Corporate Email, Phone, WhatsApp & QSA API",
+        "description": "Enrich Brazilian companies (CNPJ) in real time with verified corporate emails, E.164 phone numbers, direct WhatsApp links, website domains, share capital, CNAE & QSA decision-makers.\n\n**Execution Engine:** Synchronous REST JSON execution returning structured dataset items directly in the HTTP response body.",
+        "operationId": "brazil_cnpj_corporate_kyc",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "taxIds": {
+                    "type": "array",
+                    "title": "CNPJ List to Enrich (Optional - Leave empty to use Sector/State Lead Discovery)",
+                    "description": "Paste 1 to 1,000 Brazilian CNPJ numbers (formatted or digits only) to enrich with corporate email, phone, WhatsApp, website domain, capital social, address, and QSA roles.",
+                    "default": [],
+                    "example": [],
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "sector": {
+                    "type": "string",
+                    "title": "B2B Commercial Sector Filter",
+                    "description": "Filter B2B corporate leads by industry vertical when discovering leads.",
+                    "enum": [
+                      "ALL",
+                      "AGRO_FOOD",
+                      "TECH_SAAS_TELECOM",
+                      "CONSTRUCTION_REAL_ESTATE",
+                      "HEALTHCARE_PHARMA",
+                      "INDUSTRY_ENERGY_MINING",
+                      "LOGISTICS_TRANSPORT",
+                      "RETAIL_ECOMMERCE",
+                      "FINANCE_INSURANCE"
+                    ],
+                    "default": "ALL",
+                    "example": "ALL"
+                  },
+                  "stateUf": {
+                    "type": "string",
+                    "title": "Brazilian State (UF) Filter",
+                    "description": "Optional 2-letter Brazilian state filter (e.g., 'SP', 'RJ', 'MG', 'PR', 'SC', 'RS', 'MT', 'GO', 'BA'). Leave empty for all states.",
+                    "default": "",
+                    "example": ""
+                  },
+                  "companyKeyword": {
+                    "type": "string",
+                    "title": "Company Name, City or CNAE Keyword",
+                    "description": "Optional keyword filter on company name, trade name, city, or CNAE description (e.g., 'SAO PAULO', 'ENERGIA', 'LOGISTICA', 'ALIMENTOS').",
+                    "default": "",
+                    "example": ""
+                  },
+                  "minShareCapitalBrl": {
+                    "type": "integer",
+                    "title": "Minimum Share Capital (Capital Social in BRL)",
+                    "description": "Filter for companies with at least this much registered Share Capital (Capital Social) in BRL (e.g., 100000 for R$ 100k+).",
+                    "default": 0,
+                    "example": 0,
+                    "minimum": 0
+                  },
+                  "onlyWithEmailOrPhone": {
+                    "type": "boolean",
+                    "title": "Require Verified Corporate Email or Phone",
+                    "description": "When enabled (default), only returns active companies that have a verified corporate phone number or corporate email registered.",
+                    "default": true,
+                    "example": true
+                  },
+                  "maxResults": {
+                    "type": "integer",
+                    "title": "Maximum B2B Leads Returned",
+                    "description": "Maximum number of enriched B2B corporate leads to return (1 to 1,000).",
+                    "default": 5,
+                    "example": 5,
+                    "minimum": 1,
+                    "maximum": 1000
+                  }
+                }
+              },
+              "example": {
+                "taxIds": [],
+                "sector": "ALL",
+                "stateUf": "",
+                "companyKeyword": "",
+                "minShareCapitalBrl": 0,
+                "onlyWithEmailOrPhone": true,
+                "maxResults": 5
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Array of structured B2B compliance / intelligence JSON records.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Synchronous execution completed successfully; returns array of structured JSON records.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2/acts/brazil-data-labs~brazil-ibama-esg-compliance/run-sync-get-dataset-items": {
+      "post": {
+        "tags": [
+          "Data"
+        ],
+        "summary": "Brazil IBAMA Environmental Embargoes & Deforestation Fines API",
+        "description": "Screen Brazilian corporate CNPJs, farms, and municipalities against official IBAMA Termos de Embargo and Autos de Infracao for ESG, EUDR, and rural credit compliance.\n\n**Execution Engine:** Synchronous REST JSON execution returning structured dataset items directly in the HTTP response body.",
+        "operationId": "brazil_ibama_esg_compliance",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "taxIds": {
+                    "type": "array",
+                    "title": "Brazilian Corporate Tax IDs (CNPJ)",
+                    "description": "List of Brazilian company (CNPJ, 14 digits) tax identifiers to screen. Accepts formatted ('07.161.332/0001-05') or unformatted ('07161332000105') strings. Leave empty to filter by name or geography.",
+                    "default": [],
+                    "example": [],
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "entityNameContains": {
+                    "type": "string",
+                    "title": "Entity / Company Name Contains",
+                    "description": "Case-insensitive and accent-insensitive substring filter for the company, timber mill, or agribusiness name (e.g., 'MADEIREIRA', 'AGROPECUARIA', 'FLORESTAL').",
+                    "default": "",
+                    "example": ""
+                  },
+                  "states": {
+                    "type": "array",
+                    "title": "Brazilian States (UF)",
+                    "description": "List of 2-letter Brazilian state codes (UFs) to filter records (e.g., ['PA', 'MT', 'AM', 'RO', 'MG']). Case-insensitive.",
+                    "default": [
+                      "PA",
+                      "MT"
+                    ],
+                    "example": [
+                      "PA",
+                      "MT"
+                    ],
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "municipality": {
+                    "type": "string",
+                    "title": "Municipality Name",
+                    "description": "Case-insensitive and accent-insensitive municipality filter (e.g., 'Altamira', 'Sao Felix do Xingu', 'Novo Progresso').",
+                    "default": "",
+                    "example": ""
+                  },
+                  "datasetScope": {
+                    "type": "string",
+                    "title": "Compliance Dataset Scope",
+                    "description": "Select which official IBAMA datasets to query: 'EMBARGOES_ONLY' (Termos de Embargo - fastest & critical for EUDR deforestation screening), 'BOTH' (Embargoes + Infraction Fines), or 'INFRACTIONS_ONLY' (Autos de Infração).",
+                    "enum": [
+                      "EMBARGOES_ONLY",
+                      "BOTH",
+                      "INFRACTIONS_ONLY"
+                    ],
+                    "default": "EMBARGOES_ONLY",
+                    "example": "EMBARGOES_ONLY"
+                  },
+                  "includeCancelled": {
+                    "type": "boolean",
+                    "title": "Include Cancelled Records",
+                    "description": "When false (default), excludes embargoes or infraction notices marked as cancelled ('SIT_CANCELADO' = 'S') in IBAMA's system.",
+                    "default": false,
+                    "example": false
+                  },
+                  "maxResults": {
+                    "type": "integer",
+                    "title": "Maximum Results",
+                    "description": "Maximum number of matching compliance records to return (1 to 10,000). Each returned record triggers one 'esg-record-returned' PPE event.",
+                    "default": 5,
+                    "example": 5,
+                    "minimum": 1,
+                    "maximum": 10000
+                  }
+                }
+              },
+              "example": {
+                "taxIds": [],
+                "entityNameContains": "",
+                "states": [
+                  "PA",
+                  "MT"
+                ],
+                "municipality": "",
+                "datasetScope": "EMBARGOES_ONLY",
+                "includeCancelled": false,
+                "maxResults": 5
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Array of structured B2B compliance / intelligence JSON records.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Synchronous execution completed successfully; returns array of structured JSON records.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2/acts/brazil-data-labs~brazil-cgu-anticorruption-kyc/run-sync-get-dataset-items": {
+      "post": {
+        "tags": [
+          "Finance"
+        ],
+        "summary": "Brazil Anti-Corruption Sanctions & Debarment (CGU CEIS/CNEP) API",
+        "description": "Screen vendors and counterparties against Brazil's 4 federal anti-corruption registries (CEIS, CNEP Clean Company Act, CEPIM & Leniency Agreements).\n\n**Execution Engine:** Synchronous REST JSON execution returning structured dataset items directly in the HTTP response body.",
+        "operationId": "brazil_cgu_anticorruption_kyc",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "taxIds": {
+                    "type": "array",
+                    "title": "Brazilian Corporate Tax IDs (CNPJ)",
+                    "description": "List of Brazilian company (CNPJ, 14 digits) tax identifiers to screen. Accepts formatted or unformatted strings.",
+                    "default": [],
+                    "example": [],
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "entityNameContains": {
+                    "type": "string",
+                    "title": "Entity / Company Name Contains",
+                    "description": "Case-insensitive and accent-insensitive substring filter for the sanctioned company name.",
+                    "default": "",
+                    "example": ""
+                  },
+                  "registries": {
+                    "type": "array",
+                    "title": "CGU Sanction Registries to Screen",
+                    "description": "Select which official CGU databases to query: 'CEIS' (Debarred & Disqualified Bidders), 'CNEP' (Anti-Corruption Law Fines), 'CEPIM' (Debarred NGOs/Entities), 'LENIENCY' (Leniency Agreements).",
+                    "default": [
+                      "CNEP",
+                      "LENIENCY"
+                    ],
+                    "example": [
+                      "CNEP",
+                      "LENIENCY"
+                    ],
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "states": {
+                    "type": "array",
+                    "title": "Sanctioning Authority State (UF)",
+                    "description": "List of 2-letter Brazilian state codes (UFs) of the sanctioning authority (e.g., ['SP', 'DF', 'RJ']). Leave empty for all states and federal level.",
+                    "default": [],
+                    "example": [],
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "maxResults": {
+                    "type": "integer",
+                    "title": "Maximum Results",
+                    "description": "Maximum number of matching sanction records to return (1 to 10,000).",
+                    "default": 5,
+                    "example": 5,
+                    "minimum": 1,
+                    "maximum": 10000
+                  }
+                }
+              },
+              "example": {
+                "taxIds": [],
+                "entityNameContains": "",
+                "registries": [
+                  "CNEP",
+                  "LENIENCY"
+                ],
+                "states": [],
+                "maxResults": 5
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Array of structured B2B compliance / intelligence JSON records.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Synchronous execution completed successfully; returns array of structured JSON records.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2/acts/brazil-data-labs~brazil-mte-slave-labor-list/run-sync-get-dataset-items": {
+      "post": {
+        "tags": [
+          "Finance"
+        ],
+        "summary": "Brazil Slave Labor Dirty List (MTE Lista Suja) ESG Screening API",
+        "description": "Official Brazilian Ministry of Labor (MTE) Forced & Slave Labor Employer Blacklist ('Lista Suja') screening API for CSDDD, EUDR, and banking KYC/AML.\n\n**Execution Engine:** Synchronous REST JSON execution returning structured dataset items directly in the HTTP response body.",
+        "operationId": "brazil_mte_slave_labor_list",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "taxIds": {
+                    "type": "array",
+                    "title": "Brazilian Corporate Tax IDs (CNPJ)",
+                    "description": "List of Brazilian company (CNPJ, 14 digits) tax identifiers to screen. Accepts formatted or unformatted strings.",
+                    "default": [],
+                    "example": [],
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "employerNameContains": {
+                    "type": "string",
+                    "title": "Employer / Company Name Contains",
+                    "description": "Case-insensitive and accent-insensitive substring filter for the employer or company name.",
+                    "default": "",
+                    "example": ""
+                  },
+                  "establishmentContains": {
+                    "type": "string",
+                    "title": "Farm / Establishment / Location Contains",
+                    "description": "Case-insensitive and accent-insensitive filter for the farm, rural property, quarry, or establishment address where the violation occurred (e.g., 'FAZENDA', 'ZONA RURAL', 'GARIMPO').",
+                    "default": "",
+                    "example": ""
+                  },
+                  "states": {
+                    "type": "array",
+                    "title": "Brazilian States (UF)",
+                    "description": "List of 2-letter Brazilian state codes (UFs) to filter records (e.g., ['MT', 'PA', 'MG', 'SP', 'BA', 'GO']).",
+                    "default": [],
+                    "example": [],
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "minWorkersInvolved": {
+                    "type": "integer",
+                    "title": "Minimum Rescued Workers Involved",
+                    "description": "Filter for inspections involving at least this many rescued workers.",
+                    "default": 1,
+                    "example": 1,
+                    "minimum": 1
+                  },
+                  "maxResults": {
+                    "type": "integer",
+                    "title": "Maximum Results",
+                    "description": "Maximum number of matching compliance records to return (1 to 5,000).",
+                    "default": 5,
+                    "example": 5,
+                    "minimum": 1,
+                    "maximum": 5000
+                  }
+                }
+              },
+              "example": {
+                "taxIds": [],
+                "employerNameContains": "",
+                "establishmentContains": "",
+                "states": [],
+                "minWorkersInvolved": 1,
+                "maxResults": 5
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Array of structured B2B compliance / intelligence JSON records.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Synchronous execution completed successfully; returns array of structured JSON records.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2/acts/brazil-data-labs~us-ofac-state-dept-sanctions-war-aml/run-sync-get-dataset-items": {
+      "post": {
+        "tags": [
+          "Finance"
+        ],
+        "summary": "US OFAC & State Dept Global Sanctions, SDN & Export AML API",
+        "description": "Real-time US Treasury OFAC SDN, State Department nonproliferation, ITAR defense debarments & war sanctions screening feed for fintechs and global KYB.\n\n**Execution Engine:** Synchronous REST JSON execution returning structured dataset items directly in the HTTP response body.",
+        "operationId": "us_ofac_state_dept_sanctions_war_aml",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "searchKeyword": {
+                    "type": "string",
+                    "title": "Sanctions Target, Country or Program Keyword",
+                    "description": "Optional filter (e.g., 'Russia', 'Iran', 'Venezuela', 'SDN', 'Weapons', 'Terrorism').",
+                    "default": "",
+                    "example": ""
+                  },
+                  "maxResults": {
+                    "type": "integer",
+                    "title": "Max Records Returned",
+                    "description": "Maximum number of OFAC/State Dept sanctions actions to return (1 to 200).",
+                    "default": 5,
+                    "example": 5,
+                    "minimum": 1,
+                    "maximum": 200
+                  }
+                }
+              },
+              "example": {
+                "searchKeyword": "",
+                "maxResults": 5
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Array of structured B2B compliance / intelligence JSON records.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Synchronous execution completed successfully; returns array of structured JSON records.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2/acts/brazil-data-labs~global-lei-corporate-kyc-ubo/run-sync-get-dataset-items": {
+      "post": {
+        "tags": [
+          "Finance"
+        ],
+        "summary": "Global LEI Corporate Registry & KYB Verification (GLEIF) API",
+        "description": "Verify 3M+ global legal entities across 200+ jurisdictions via official GLEIF Legal Entity Identifier (LEI) records, BIC/ISIN mappings & registration status.\n\n**Execution Engine:** Synchronous REST JSON execution returning structured dataset items directly in the HTTP response body.",
+        "operationId": "global_lei_corporate_kyc_ubo",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "companyNameFilter": {
+                    "type": "string",
+                    "title": "Company Name Search",
+                    "description": "Optional company name search (e.g., 'JPMORGAN', 'BLACKROCK', 'SIEMENS', 'PETROBRAS').",
+                    "default": "",
+                    "example": ""
+                  },
+                  "countryIso": {
+                    "type": "string",
+                    "title": "Country ISO-2 Filter",
+                    "description": "Optional 2-letter country code (e.g., 'US', 'GB', 'DE', 'CH', 'BR').",
+                    "default": "",
+                    "example": ""
+                  },
+                  "maxResults": {
+                    "type": "integer",
+                    "title": "Max Records Returned",
+                    "description": "Maximum number of Global LEI corporate profiles to return (1 to 500).",
+                    "default": 5,
+                    "example": 5,
+                    "minimum": 1,
+                    "maximum": 500
+                  }
+                }
+              },
+              "example": {
+                "companyNameFilter": "",
+                "countryIso": "",
+                "maxResults": 5
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Array of structured B2B compliance / intelligence JSON records.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Synchronous execution completed successfully; returns array of structured JSON records.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2/acts/brazil-data-labs~us-sec-wall-street-13f-institutional-funds/run-sync-get-dataset-items": {
+      "post": {
+        "tags": [
+          "Finance"
+        ],
+        "summary": "US SEC Form 13F Hedge Fund & Institutional Whale Holdings API",
+        "description": "Track Wall Street institutional asset managers, hedge funds, family offices & 13F-HR quarterly equity holdings directly from official US SEC EDGAR filings.\n\n**Execution Engine:** Synchronous REST JSON execution returning structured dataset items directly in the HTTP response body.",
+        "operationId": "us_sec_wall_street_13f_institutional_funds",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "searchKeyword": {
+                    "type": "string",
+                    "title": "Search Keyword / Entity Filter",
+                    "description": "Optional keyword, company name, or topic filter.",
+                    "default": "",
+                    "example": ""
+                  },
+                  "maxResults": {
+                    "type": "integer",
+                    "title": "Max Records Returned",
+                    "description": "Maximum number of intelligence records to return (1 to 500).",
+                    "default": 5,
+                    "example": 5,
+                    "minimum": 1,
+                    "maximum": 500
+                  }
+                }
+              },
+              "example": {
+                "searchKeyword": "",
+                "maxResults": 5
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Array of structured B2B compliance / intelligence JSON records.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Synchronous execution completed successfully; returns array of structured JSON records.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2/acts/brazil-data-labs~us-fda-510k-medical-device-clearances/run-sync-get-dataset-items": {
+      "post": {
+        "tags": [
+          "Medical"
+        ],
+        "summary": "US FDA 510(k) Medical Device Clearances & MedTech Intelligence API",
+        "description": "Query official US FDA 510(k) premarket medical device clearances, applicants, advisory committees, and product codes for MedTech & healthcare B2B intelligence.\n\n**Execution Engine:** Synchronous REST JSON execution returning structured dataset items directly in the HTTP response body.",
+        "operationId": "us_fda_510k_medical_device_clearances",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "searchKeyword": {
+                    "type": "string",
+                    "title": "Search Keyword / Entity Filter",
+                    "description": "Optional keyword, company name, or topic filter.",
+                    "default": "",
+                    "example": ""
+                  },
+                  "maxResults": {
+                    "type": "integer",
+                    "title": "Max Records Returned",
+                    "description": "Maximum number of intelligence records to return (1 to 500).",
+                    "default": 5,
+                    "example": 5,
+                    "minimum": 1,
+                    "maximum": 500
+                  }
+                }
+              },
+              "example": {
+                "searchKeyword": "",
+                "maxResults": 5
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Array of structured B2B compliance / intelligence JSON records.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Synchronous execution completed successfully; returns array of structured JSON records.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2/acts/brazil-data-labs~brazil-b3-corporate-balance-sheets-dfp/run-sync-get-dataset-items": {
+      "post": {
+        "tags": [
+          "Finance"
+        ],
+        "summary": "Brazil B3 Public Companies Annual Financials (CVM DFP) API",
+        "description": "Extract official annual financial statements (DFP), revenue, net income, EBITDA & balance sheet metrics of Brazilian B3 listed companies from CVM Open Data.\n\n**Execution Engine:** Synchronous REST JSON execution returning structured dataset items directly in the HTTP response body.",
+        "operationId": "brazil_b3_corporate_balance_sheets_dfp",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "companyNameContains": {
+                    "type": "string",
+                    "title": "Company Name Filter",
+                    "description": "Search B3 public company by name (e.g., 'PETROBRAS', 'VALE', 'WEG', 'EMBRAER').",
+                    "default": "",
+                    "example": ""
+                  },
+                  "cnpjs": {
+                    "type": "array",
+                    "title": "Company CNPJ List",
+                    "description": "Filter by exact 14-digit CNPJ numbers.",
+                    "default": [],
+                    "example": [],
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "accountCodeFilter": {
+                    "type": "string",
+                    "title": "Financial Line Item Filter",
+                    "description": "Filter by CVM account code prefix: '3.01' (Revenue), '3.05' (EBIT), '3.11' (Net Income), or 'ALL_HEADLINES'.",
+                    "enum": [
+                      "ALL_HEADLINES",
+                      "3.01",
+                      "3.03",
+                      "3.05",
+                      "3.11"
+                    ],
+                    "default": "ALL_HEADLINES",
+                    "example": "ALL_HEADLINES"
+                  },
+                  "maxResults": {
+                    "type": "integer",
+                    "title": "Max Records Returned",
+                    "description": "Maximum number of financial statement line items to return (1 to 10,000).",
+                    "default": 5,
+                    "example": 5,
+                    "minimum": 1,
+                    "maximum": 10000
+                  }
+                }
+              },
+              "example": {
+                "companyNameContains": "",
+                "cnpjs": [],
+                "accountCodeFilter": "ALL_HEADLINES",
+                "maxResults": 5
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Array of structured B2B compliance / intelligence JSON records.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Synchronous execution completed successfully; returns array of structured JSON records.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+                }
